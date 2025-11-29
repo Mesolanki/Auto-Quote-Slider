@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Quote Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #quote-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        #quote-box:hover {
+            transform: translateY(-5px);
+        }
+
+        #quote {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        #generate-quote {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        #generate-quote:hover {
+            background-color: #0056b3;
+        }
+
+        #generate-quote:active {
+            transform: scale(0.98);
+        }
+    </style>
+    </style>
+</head>
+
+<body>
+    <div id="quote-box">
+        <p id="quote">Click the button to generate a random quote!</p>
+        <button id="generate-quote">Generate Quote</button>
+    </div>
+    <script>
+        var quote = document.getElementById("quote");
+        var button = document.getElementById("generate-quote");
+
+        function Quote() {
+            quote.innerText = "Loading...";
+
+            fetch('https://dummyjson.com/quotes/random')
+                .then(response => {
+                    try {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok ' + response.statusText);
+                        }
+                        return response.json();
+                    } catch (error) {
+                        console.error('There has been a problem with your fetch operation:', error);
+                    }
+                })
+                .then(data => {
+                    var randomQuote = data;
+                    quote.innerText = `"${randomQuote.quote}" - ${randomQuote.author ? randomQuote.author : "Unknown"}`;
+                })
+                .catch(error => {
+                    quote.innerText = "Failed to load quote.";
+                    console.error('Error fetching quotes:', error);
+                });
+        }
+
+        button.addEventListener("click", Quote);
+
+        setInterval(Quote, 30000);
+
+        Quote();
+
+    </script>
+</body>
+
+</html>
