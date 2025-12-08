@@ -4,102 +4,237 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Random Quote Generator</title>
+    <title>Quote Slider</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
         }
 
-        #quote-box {
+        .quote-slider {
+            width: 90%;
+            max-width: 450px;
             background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            max-width: 600px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
             text-align: center;
-            transition: transform 0.3s ease;
+            position: relative;
         }
 
-        #quote-box:hover {
-            transform: translateY(-5px);
+        #timer {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #fec3a6;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
 
-        #quote {
-            font-size: 1.5em;
-            color: #333;
+        .quote-container {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             margin-bottom: 25px;
-            line-height: 1.4;
+            transition: all 0.5s ease-in-out;
+            animation: fadeIn 0.8s;
+        }
+
+        #quote-text {
+            font-size: 1.4em;
             font-style: italic;
+            color: #333;
+            line-height: 1.4;
         }
 
-        #generate-quote {
-            background-color: #007bff;
+        #quote-author {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #555;
+            margin-top: 15px;
+            text-transform: uppercase;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 1px solid #ff928b;
+            background-color: #fec3a6;
             color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 6px;
-            font-size: 1em;
+            font-weight: bold;
             cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.1s ease;
+            border-radius: 4px;
+            transition: background-color 0.3s, transform 0.1s;
         }
 
-        #generate-quote:hover {
-            background-color: #0056b3;
+        .nav-btn:hover {
+            background-color: #ff928b;
+            border-color: #004085;
         }
 
-        #generate-quote:active {
+        .nav-btn:active {
             transform: scale(0.98);
         }
-    </style>
+
+        .fadeOut {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .fadeIn {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0.2;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
 
 <body>
-    <div id="quote-box">
-        <p id="quote">Click the button to generate a random quote!</p>
-        <button id="generate-quote">Generate Quote</button>
+
+    <div class="quote-slider">
+        <div id="timer">30</div>
+
+        <div id="quote-display" class="quote-container">
+            <p id="quote-text"></p>
+            <p id="quote-author"></p>
+        </div>
+
+        <div class="button-container">
+            <button id="prevBtn" class="nav-btn">
+                &larr; Prev
+            </button>
+            <button id="nextBtn" class="nav-btn">
+                Next &rarr;
+            </button>
+        </div>
+
     </div>
+
     <script>
-        var quote = document.getElementById("quote");
-        var button = document.getElementById("generate-quote");
+        var timerElement = document.getElementById("timer");
+        var quotes = [{
+                quote: 'Be yourself; everyone else is already taken.',
+                author: 'Oscar Wilde'
+            },
+            {
+                quote: "I'm selfish, impatient and a little insecure. I make mistakes, I am out of control and at times hard to handle. But if you can't handle me at my worst, then you sure as hell don't deserve me at my best.",
+                author: "Marilyn Monroe"
+            },
+            {
+                quote: "So many books, so little time.",
+                author: "Frank Zappa"
+            },
+            {
+                quote: "We are all fools in love.",
+                author: "Jane Austen"
+            }
+        ];
 
-        function Quote() {
-            quote.innerText = "Loading...";
+        var currentQuoteIndex = 0;
+        var quoteText = document.getElementById('quote-text');
+        var quoteAuthor = document.getElementById('quote-author');
+        var prevBtn = document.getElementById('prevBtn');
+        var nextBtn = document.getElementById('nextBtn');
+        var displayContainer = document.getElementById('quote-display');
 
-            fetch('https://dummyjson.com/quotes/random')
-                .then(response => {
-                    try {
-                        if (!response.ok) {
-                            throw new Error('Network response was not ok ' + response.statusText);
-                        }
-                        return response.json();
-                    } catch (error) {
-                        console.error('There has been a problem with your fetch operation:', error);
-                    }
-                })
-                .then(data => {
-                    var randomQuote = data;
-                    quote.innerText = `"${randomQuote.quote}" - ${randomQuote.author ? randomQuote.author : "Unknown"}`;
-                })
-                .catch(error => {
-                    quote.innerText = "Failed to load quote.";
-                    console.error('Error fetching quotes:', error);
-                });
+        var timeLeft;
+        var timerInterval;
+        var defaultTime = 30;
+
+        function displayQuote() {
+            try {
+                resetTimer();
+
+                displayContainer.classList.remove('fadeIn');
+                displayContainer.classList.add('fadeOut');
+
+                setTimeout(function() {
+                    var currentQuote = quotes[currentQuoteIndex];
+                    quoteText.textContent = '“' + currentQuote.quote + '”';
+                    quoteAuthor.textContent = '- ' + currentQuote.author;
+
+                    displayContainer.classList.remove('fadeOut');
+                    displayContainer.classList.add('fadeIn');
+                }, 100);
+
+            } catch (error) {
+                console.error("Error displaying quote:", error);
+            }
         }
 
-        button.addEventListener("click", Quote);
+        function resetTimer() {
+            clearInterval(timerInterval);
 
-        setInterval(Quote, 30000);
+            timeLeft = defaultTime;
 
-        Quote();
+            timerElement.innerText = timeLeft;
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                timerElement.innerText = timeLeft;
 
+                if (timeLeft <= 0) {
+                    showNextQuote();
+                }
+            }, 1000);
+        }
+
+        function showNextQuote() {
+            currentQuoteIndex++;
+            if (currentQuoteIndex >= quotes.length) {
+                currentQuoteIndex = 0;
+            }
+            displayQuote();
+        }
+
+        function showPrevQuote() {
+            currentQuoteIndex--;
+            if (currentQuoteIndex < 0) {
+                currentQuoteIndex = quotes.length - 1;
+            }
+            displayQuote();
+        }
+
+        nextBtn.addEventListener('click', showNextQuote);
+        prevBtn.addEventListener('click', showPrevQuote);
+
+        window.onload = displayQuote;
     </script>
 </body>
 
